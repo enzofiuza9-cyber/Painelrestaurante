@@ -161,8 +161,137 @@
 
 <body class="h-full flex flex-col p-2 sm:p-4 lg:p-6 overflow-x-hidden">
 
-    <!-- CONTAINER MESTRE DA APLICAÇÃO (Responsivo Desktop & Mobile de Alta Densidade) -->
-    <div class="w-full max-w-7xl mx-auto flex-1 bg-surface-base rounded-2xl md:rounded-frame border border-white/10 shadow-canvas-ambient flex flex-col lg:flex-row overflow-hidden relative min-h-[640px]">
+    <!-- ========================================================================================= -->
+    <!-- TELA DE AUTENTICAÇÃO (LOGIN E CADASTRO) — VISÍVEL ANTES DA VALIDAÇÃO DE SESSÃO -->
+    <!-- ========================================================================================= -->
+    <div id="authContainer" class="w-full max-w-md mx-auto my-auto bg-surface-base rounded-2xl md:rounded-frame border border-white/10 shadow-canvas-ambient p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-[#FF4B2B] via-[#FF416C] to-[#FFA000] flex items-center justify-center shadow-md shadow-red-500/20 shrink-0">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-white tracking-tight flex items-center gap-1.5">
+                    SAPORE <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-brand-primary/20 text-brand-primary border border-brand-primary/30">ChefOS</span>
+                </h1>
+                <p class="text-xs text-content-secondary">Acesso Restrito ao Sistema</p>
+            </div>
+        </div>
+
+        <!-- Estado de verificação de sessão -->
+        <div id="authVerificando" class="hidden py-8 text-center space-y-3">
+            <div class="w-8 h-8 border-2 border-brand-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p class="text-xs text-content-secondary">Verificando sessão na API...</p>
+        </div>
+
+        <!-- Formulário de Login -->
+        <form id="formLogin" class="space-y-4">
+            <div>
+                <h2 class="text-base font-bold text-white">Entrar na conta</h2>
+                <p class="text-xs text-content-secondary mt-0.5">Use seu e-mail e senha para acessar o dashboard.</p>
+            </div>
+
+            <div id="loginSucesso" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium"></div>
+            <div id="loginErro" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-medium"></div>
+
+            <div>
+                <label for="loginEmail" class="block text-[11px] font-semibold text-content-secondary uppercase tracking-wider mb-1.5">E-mail</label>
+                <input
+                    id="loginEmail"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    placeholder="chef@sapore.com"
+                    class="w-full h-11 px-4 rounded-xl bg-surface-input border border-white/10 text-sm text-white placeholder-content-muted focus:border-brand-primary focus:outline-none transition-gourmet"
+                >
+            </div>
+
+            <div>
+                <label for="loginSenha" class="block text-[11px] font-semibold text-content-secondary uppercase tracking-wider mb-1.5">Senha</label>
+                <input
+                    id="loginSenha"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="Digite sua senha"
+                    class="w-full h-11 px-4 rounded-xl bg-surface-input border border-white/10 text-sm text-white placeholder-content-muted focus:border-brand-primary focus:outline-none transition-gourmet"
+                >
+            </div>
+
+            <button
+                id="btnEntrar"
+                type="submit"
+                class="w-full h-11 rounded-full bg-brand-primary hover:bg-brand-hover text-white font-bold text-sm shadow-btn-glow transition-gourmet disabled:opacity-60 disabled:cursor-not-allowed">
+                Entrar
+            </button>
+
+            <div class="pt-2 text-center">
+                <button
+                    id="linkCriarConta"
+                    type="button"
+                    onclick="mostrarTelaAuth('cadastro')"
+                    class="text-xs font-semibold text-brand-primary hover:text-white underline underline-offset-4 transition-gourmet">
+                    Criar uma conta
+                </button>
+            </div>
+        </form>
+
+        <!-- Formulário de Cadastro -->
+        <form id="formCadastro" class="space-y-4 hidden">
+            <div>
+                <h2 class="text-base font-bold text-white">Criar uma conta</h2>
+                <p class="text-xs text-content-secondary mt-0.5">Cadastre um acesso com e-mail e senha de no mínimo 6 caracteres.</p>
+            </div>
+
+            <div id="cadastroErro" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-medium"></div>
+
+            <div>
+                <label for="cadastroEmail" class="block text-[11px] font-semibold text-content-secondary uppercase tracking-wider mb-1.5">E-mail</label>
+                <input
+                    id="cadastroEmail"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    placeholder="chef@sapore.com"
+                    class="w-full h-11 px-4 rounded-xl bg-surface-input border border-white/10 text-sm text-white placeholder-content-muted focus:border-brand-primary focus:outline-none transition-gourmet"
+                >
+            </div>
+
+            <div>
+                <label for="cadastroSenha" class="block text-[11px] font-semibold text-content-secondary uppercase tracking-wider mb-1.5">Senha</label>
+                <input
+                    id="cadastroSenha"
+                    type="password"
+                    minlength="6"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Mínimo 6 caracteres"
+                    class="w-full h-11 px-4 rounded-xl bg-surface-input border border-white/10 text-sm text-white placeholder-content-muted focus:border-brand-primary focus:outline-none transition-gourmet"
+                >
+            </div>
+
+            <button
+                id="btnCadastrar"
+                type="submit"
+                class="w-full h-11 rounded-full bg-brand-primary hover:bg-brand-hover text-white font-bold text-sm shadow-btn-glow transition-gourmet disabled:opacity-60 disabled:cursor-not-allowed">
+                Cadastrar
+            </button>
+
+            <div class="pt-2 text-center">
+                <button
+                    id="linkJaTenhoConta"
+                    type="button"
+                    onclick="mostrarTelaAuth('login')"
+                    class="text-xs font-semibold text-brand-primary hover:text-white underline underline-offset-4 transition-gourmet">
+                    Já tenho conta
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- CONTAINER MESTRE DA APLICAÇÃO (Começa escondido no HTML até validar sessão) -->
+    <div id="dashboardApp" style="display: none;" class="hidden w-full max-w-7xl mx-auto flex-1 bg-surface-base rounded-2xl md:rounded-frame border border-white/10 shadow-canvas-ambient flex flex-col lg:flex-row overflow-hidden relative min-h-[640px]">
 
         <!-- ========================================================================================= -->
         <!-- SIDEBAR DE NAVEGAÇÃO (DESKTOP) / HEADER SUPERIOR (MOBILE) -->
@@ -187,10 +316,20 @@
                         </div>
                     </div>
 
-                    <!-- Indicador de Status Mobile -->
-                    <div class="flex lg:hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold border border-emerald-500/20">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        160 Pedidos
+                    <!-- Indicador de Status Mobile + Botão Sair Mobile -->
+                    <div class="flex lg:hidden items-center gap-2">
+                        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold border border-emerald-500/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            160 Pedidos
+                        </div>
+                        <button
+                            id="btnSairMobile"
+                            type="button"
+                            onclick="sairDaConta()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-brand-primary/20 text-content-secondary hover:text-white text-xs font-semibold border border-white/10 transition-gourmet">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            <span>Sair</span>
+                        </button>
                     </div>
                 </div>
 
@@ -227,17 +366,25 @@
             <!-- Rodapé da Sidebar (Desktop) -->
             <div class="hidden lg:block pt-5 border-t border-white/5 space-y-3">
                 <div class="flex items-center justify-between p-2 rounded-xl bg-white/5">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center font-bold text-[11px] text-white">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center font-bold text-[11px] text-white shrink-0">
                             CH
                         </div>
                         <div class="truncate">
                             <p class="text-xs font-semibold text-white truncate">Chef Administrador</p>
-                            <p class="text-[10px] text-brand-primary">Cozinha Ativa</p>
+                            <p id="usuarioLogadoEmail" class="text-[10px] text-brand-primary truncate">Cozinha Ativa</p>
                         </div>
                     </div>
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                 </div>
+                <button
+                    id="btnSairDesktop"
+                    type="button"
+                    onclick="sairDaConta()"
+                    class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/5 hover:bg-brand-primary/20 text-content-secondary hover:text-white text-xs font-semibold border border-white/10 transition-gourmet">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span>Sair</span>
+                </button>
                 <!-- Card de Status do Arquivo / Sincronização -->
                 <div onclick="abrirModalSincronizacao()" class="cursor-pointer p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-gourmet flex items-center justify-between border border-white/5">
                     <div class="flex items-center gap-2 overflow-hidden">
@@ -2409,11 +2556,70 @@
         }
 
         // =========================================================================
-        // 11. INICIALIZAÇÃO E EVENT LISTENERS
+        // 11. AUTENTICAÇÃO (API EXTERNA) E INICIALIZAÇÃO CONTROLADA
         // =========================================================================
-        document.addEventListener("DOMContentLoaded", function() {
-            carregarDados();
-            atualizarTelaResumo();
+        const AUTH_API_URL = "https://restaurante-aulas-api.vercel.app";
+        const AUTH_TOKEN_KEY = "sapore_auth_token";
+        let dashboardListenersRegistrados = false;
+
+        function definirMensagemAuth(id, mensagem) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (mensagem) {
+                el.textContent = mensagem;
+                el.classList.remove("hidden");
+            } else {
+                el.textContent = "";
+                el.classList.add("hidden");
+            }
+        }
+
+        function mostrarTelaAuth(modo, opcoes = {}) {
+            const authContainer = document.getElementById("authContainer");
+            const dashboardApp = document.getElementById("dashboardApp");
+            const verificando = document.getElementById("authVerificando");
+            const formLogin = document.getElementById("formLogin");
+            const formCadastro = document.getElementById("formCadastro");
+
+            if (dashboardApp) {
+                dashboardApp.style.display = "none";
+                dashboardApp.classList.add("hidden");
+            }
+            if (authContainer) {
+                authContainer.style.display = "";
+                authContainer.classList.remove("hidden");
+            }
+
+            definirMensagemAuth("loginErro", opcoes.loginErro || "");
+            definirMensagemAuth("loginSucesso", opcoes.loginSucesso || "");
+            definirMensagemAuth("cadastroErro", opcoes.cadastroErro || "");
+
+            if (modo === "verificando") {
+                verificando.classList.remove("hidden");
+                formLogin.classList.add("hidden");
+                formCadastro.classList.add("hidden");
+            } else if (modo === "cadastro") {
+                verificando.classList.add("hidden");
+                formLogin.classList.add("hidden");
+                formCadastro.classList.remove("hidden");
+            } else {
+                verificando.classList.add("hidden");
+                formCadastro.classList.add("hidden");
+                formLogin.classList.remove("hidden");
+            }
+        }
+
+        async function lerJsonSeguro(res) {
+            try {
+                return await res.json();
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function registrarListenersDashboard() {
+            if (dashboardListenersRegistrados) return;
+            dashboardListenersRegistrados = true;
 
             // Validação de CPF ao digitar
             document.getElementById("formCpf").addEventListener("input", validarCpfInput);
@@ -2496,6 +2702,162 @@
                     fecharModalExclusao();
                 }
             });
+        }
+
+        async function liberarDashboard(emailUsuario) {
+            const authContainer = document.getElementById("authContainer");
+            const dashboardApp = document.getElementById("dashboardApp");
+            const emailEl = document.getElementById("usuarioLogadoEmail");
+
+            if (emailEl && emailUsuario) {
+                emailEl.textContent = emailUsuario;
+            }
+            if (authContainer) {
+                authContainer.style.display = "none";
+                authContainer.classList.add("hidden");
+            }
+            if (dashboardApp) {
+                dashboardApp.style.display = "";
+                dashboardApp.classList.remove("hidden");
+            }
+
+            registrarListenersDashboard();
+            await carregarDados();
+            atualizarTelaResumo();
+            if (typeof window.atualizarDadosResumoApi === "function") {
+                window.atualizarDadosResumoApi();
+            }
+        }
+
+        async function verificarSessaoInicial() {
+            const token = localStorage.getItem(AUTH_TOKEN_KEY);
+            if (!token) {
+                localStorage.removeItem(AUTH_TOKEN_KEY);
+                mostrarTelaAuth("login");
+                return;
+            }
+
+            mostrarTelaAuth("verificando");
+            try {
+                const res = await fetch(`${AUTH_API_URL}/api/sessao`, {
+                    method: "GET",
+                    headers: { "Authorization": `Bearer ${token}` },
+                    cache: "no-store"
+                });
+
+                if (res.status === 200) {
+                    const data = await lerJsonSeguro(res);
+                    await liberarDashboard(data && data.email ? data.email : "");
+                    return;
+                }
+
+                if (res.status === 401) {
+                    localStorage.removeItem(AUTH_TOKEN_KEY);
+                    mostrarTelaAuth("login");
+                    return;
+                }
+
+                const errData = await lerJsonSeguro(res);
+                mostrarTelaAuth("login", {
+                    loginErro: (errData && errData.erro) || "Não foi possível validar sua sessão na API. Tente novamente."
+                });
+            } catch (erro) {
+                mostrarTelaAuth("login", {
+                    loginErro: "Não foi possível conectar à API. Verifique sua conexão e tente novamente."
+                });
+            }
+        }
+
+        function sairDaConta() {
+            localStorage.removeItem(AUTH_TOKEN_KEY);
+            window.location.reload();
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const formLogin = document.getElementById("formLogin");
+            const formCadastro = document.getElementById("formCadastro");
+
+            formLogin.addEventListener("submit", async function(e) {
+                e.preventDefault();
+                definirMensagemAuth("loginErro", "");
+                definirMensagemAuth("loginSucesso", "");
+
+                const email = document.getElementById("loginEmail").value.trim();
+                const senha = document.getElementById("loginSenha").value;
+                const btn = document.getElementById("btnEntrar");
+
+                if (!email || !senha) {
+                    definirMensagemAuth("loginErro", "Informe e-mail e senha.");
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = "Entrando...";
+                try {
+                    const res = await fetch(`${AUTH_API_URL}/api/login`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email, senha })
+                    });
+                    const data = await lerJsonSeguro(res);
+
+                    if (res.status === 200 && data && data.token) {
+                        localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+                        document.getElementById("loginSenha").value = "";
+                        await liberarDashboard(data.email || email);
+                        return;
+                    }
+
+                    definirMensagemAuth("loginErro", (data && data.erro) || "E-mail ou senha inválidos.");
+                } catch (erro) {
+                    definirMensagemAuth("loginErro", "Não foi possível conectar à API. Tente novamente.");
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = "Entrar";
+                }
+            });
+
+            formCadastro.addEventListener("submit", async function(e) {
+                e.preventDefault();
+                definirMensagemAuth("cadastroErro", "");
+
+                const email = document.getElementById("cadastroEmail").value.trim();
+                const senha = document.getElementById("cadastroSenha").value;
+                const btn = document.getElementById("btnCadastrar");
+
+                if (!email || senha.length < 6) {
+                    definirMensagemAuth("cadastroErro", "Informe um e-mail válido e senha com no mínimo 6 caracteres.");
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = "Cadastrando...";
+                try {
+                    const res = await fetch(`${AUTH_API_URL}/api/usuarios`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email, senha })
+                    });
+                    const data = await lerJsonSeguro(res);
+
+                    if (res.status === 201) {
+                        document.getElementById("cadastroSenha").value = "";
+                        document.getElementById("loginEmail").value = email;
+                        document.getElementById("loginSenha").value = "";
+                        mostrarTelaAuth("login", { loginSucesso: "Conta criada. Agora entre." });
+                        return;
+                    }
+
+                    definirMensagemAuth("cadastroErro", (data && data.erro) || "Não foi possível criar a conta.");
+                } catch (erro) {
+                    definirMensagemAuth("cadastroErro", "Não foi possível conectar à API. Tente novamente.");
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = "Cadastrar";
+                }
+            });
+
+            verificarSessaoInicial();
         });
     </script>
     <script src="app.js"></script>

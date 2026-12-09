@@ -211,6 +211,4 @@ async function atualizarDadosResumoApi() {
     ]);
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-    atualizarDadosResumoApi();
-});
+window.atualizarDadosResumoApi = atualizarDadosResumoApi;
